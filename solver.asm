@@ -12,8 +12,6 @@ section .text
     global SolveSudoku
     global posselem
     global SetValue
-    extern Branch
-    extern Backtrack
     
     extern DebugPrintLocation
     extern DebugPrintNumberInRCX
@@ -26,7 +24,6 @@ SolveSudoku:
     RestartSearching:
     mov byte [rel solution_is_possible], 0
     mov r12, 0                      ; Restart at row 0
-    call DebugPrintLocation
 
     traverse_row:
         mov r13, 0                  ; r13 = column number
@@ -51,35 +48,6 @@ SolveSudoku:
 
         cmp byte [rel solution_is_possible], 1
         je RestartSearching
-
-        ; if no propress we are either done or we need to branch
-
-        ; traverse until empty cell is found
-        mov r12, 0 
-        traverse_row_branch:
-            mov r13, 0
-            traverse_column_branch:
-                call GetCellNumber
-                mov al, [r14 + rax]     ; Retrieve the cell value
-                cmp al, 0               ; cell == empty -> branch
-                jne NonEmptyCellSkipBranch
-
-                call Branch 
-                ; if we come back it was a bad choice
-                ; TODO: should we choose again? or continue? 
-                ; how will we remember the choice if we restart?
-                call DebugPrintLocation
-                
-                jmp RestartSearching
-
-                NonEmptyCellSkipBranch: 
-                inc r13
-                cmp r13, 9
-                jb traverse_column_branch
-            
-            inc r12
-            cmp r12, 9
-            jb traverse_row_branch
 
     ret
 
@@ -125,21 +93,12 @@ SolveSudoku:
         cmp rax, 0
         je NoPossibilities
 
-
-
         ret
-
 
         SetValue:
             movzx rax, word [rel posselem]
             bsf rcx, rax                    ; RCX = index of lowest set bit (0–8)
             inc rcx                         ; increase because sudoku go from 1-9
-
-                push rax
-                push rcx
-                call DebugPrintNumberInRCX
-                pop rcx
-                pop rax
             
             call GetCellNumber
             mov [r14 + rax], cl
@@ -148,11 +107,6 @@ SolveSudoku:
             ret
 
         NoPossibilities:
-
-            ; todo
-            ; this is an illigal path and can't lead to a solution
-            ; we should backtrack
-
             ret
 
 

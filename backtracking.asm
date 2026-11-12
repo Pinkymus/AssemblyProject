@@ -39,7 +39,6 @@ SaveState:
     ; r13 = Column
     ; R8  = candidate mask
 
-    ; TODO: why do we plus 8???
     mov byte [rsp + 8 + ROW_OFFSET], r12b
     mov byte [rsp + 8 + COLUMN_OFFSET], r13b
     mov word [rsp + 8 + CANDIDATES_OFFSET], r8w
