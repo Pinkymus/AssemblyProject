@@ -1,81 +1,31 @@
 section .data
-    BOARD_OFFSET       equ 0
-    ROW_OFFSET         equ 81
-    COLUMN_OFFSET      equ 82
-    CANDIDATES_OFFSET  equ 83
-    STATE_SIZE         equ 85
-
+    STATE_SIZE         equ 88
 
 section .text
-    extern posselem
-    extern SetValue
-    extern SolveSudoku
+extern posselem
+extern SetValue
+extern SolveSudoku
 
-    extern PrintBranching
-    extern PrintBoard
-    extern PrintBacktracking
-    extern PrintContradiction
+extern PrintBranching
+extern PrintBoard
+extern PrintBacktracking
+extern PrintContradiction
+extern DebugPrintPossibilities
+extern DebugPrintLocation
 
-    extern sudokuBoard
-    extern DebugPrintLocation
-    extern CalculatePossibilities
+extern sudokuBoard
+extern CalculatePossibilities
 
-    extern _exit
+extern _exit
 
-    global Branch
-    global Backtrack
-
-
-SaveState:
-    ; 81 bytes  =   we should save the sudoku
-    ; 1 byte    =   current column
-    ; 1 byte    =   current row
-    ; 2 bytes   =   remaining bitmask
-    ; 85 bytes  =   full state
+global Branch
+global Backtrack
 
     ; r14 = Sudoku board
     ; rsp = Snapshot
     ; r12 = Row
     ; r13 = Column
     ; R8  = candidate mask
-
-    ; TODO: why do we plus 8???
-    ; and why in the world are we not using PUSH PUSH PUSH
-    mov byte [rsp + 8 + ROW_OFFSET], r12b
-    ; push byte r12b
-    mov byte [rsp + 8 + COLUMN_OFFSET], r13b
-    ; push byte r13b
-    mov word [rsp + 8 + CANDIDATES_OFFSET], r8w
-    ; push workd r8w
-
-    ; Honestly just do a forloop that pushes each row of the sudoku, or whatever makes sense
-    ; I guess in a way this should just be cupying
-    lea rdi, [rsp + 8]
-    mov rsi, r14
-    mov rcx, 81
-
-    cld
-    rep movsb
-
-    ret
-
-
-PopState:
-    ; TODO: why 24 sees odd.. think about that
-    ; and why in the world are we not using POP POP POP
-    movzx r12, byte [rsp + 24 + ROW_OFFSET]
-    movzx r13, byte [rsp + 24 + COLUMN_OFFSET]
-    movzx r8, word [rsp + 24 + CANDIDATES_OFFSET]
-
-    mov rdi, r14
-    lea rsi, [rsp + 24] 
-    mov rcx, 81
-
-    cld
-    rep movsb
-
-    ret
-
 
 Branch:
     ; DEBUG PRINTING
@@ -91,26 +41,95 @@ Branch:
     je NoPossibilities ; we have exhausted the possibilities
 
 
-    sub rsp, STATE_SIZE ; reserve stackspace for the Sudoku state
-    
-    call SaveState
-    call SetValue
+    SaveState:
+        sub rsp, STATE_SIZE
+        PushBoard:
+            lea rdi, [rsp]
+            mov rsi, r14
+            mov rcx, 81
 
-    lea rdi, [rel sudokuBoard]
-    call SolveSudoku
+            cld
+            rep movsb
+        
+        push r12 ; push 1 byte data + 7 byte empty
+        push r13
+        push r8
+
+    TryValues:
+        mov r8, [rsp]
+        cmp r8, 0
+        jz AllCandidatesFailed              ; All values have been tried and nothing is left
+
+        mov word [rel posselem], r8w
+
+        call DebugPrintPossibilities
+
+        call SetValue                   ; selected value in rcx
+        dec rcx
+        mov rdx, 1
+        shl rdx, cl
+        not rdx
+        and word [rel posselem], dx     ; REMOVE IT FROM THE MASK
+        
+        movzx r8, word [rel posselem]
+        mov [rsp], r8
+
+        lea rdi, [rel sudokuBoard]
+        call SolveSudoku
+
+        cmp rax, 1                      ; contradiction reached
+        je PopState
+        jmp Success
+
+    PopState:
+        call PrintBacktracking
+        pop r8
+        pop r13
+        pop r12
+
+        PopBoard:
+            mov rdi, r14
+            lea rsi, [rsp] 
+            mov rcx, 81
+
+            cld
+            rep movsb
+
+        add rsp, (STATE_SIZE)
+
+        jmp SaveState
 
     NoPossibilities:
         call PrintContradiction
         call PrintBoard
-        ; TODO: what should happen after a contradiction?
+        mov rax, 1              ; Contradiction was reached
+        ret
 
-    call PopState
-    add rsp, STATE_SIZE
+    AllCandidatesFailed:
+        ; Restore the original Sudoku board before returning failure.
+        pop r8
+        pop r13
+        pop r12
 
-    ; Print debug and exit after first pop
-        call DebugPrintLocation
-        call PrintBoard
-        call _exit
+        mov rdi, r14
+        lea rsi, [rsp + 24]
+        mov rcx, 81
+        cld
+        rep movsb
 
-    ret ; I think this segmentation faults
+        add rsp, STATE_SIZE
+
+        mov rax, 1
+        ret
+
+    Success:
+        pop r8
+        pop r13
+        pop r12
+
+        add rsp, STATE_SIZE
+
+        xor rax, rax            ; Success = 0
+        ret
+
 

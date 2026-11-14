@@ -26,7 +26,6 @@ SolveSudoku:
     mov r12, 0                      ; Restart at row 0
     mov r13, 0 ; Overflødig -> TODO: remove later
 
-    call DebugPrintLocation
     traverse_row:
         mov r13, 0                  ; r13 = column number
         
@@ -53,7 +52,6 @@ SolveSudoku:
         je RestartSearching
 
         ; if no propress we are either done or we need to branch
-
         ; traverse until empty cell is found
         mov r12, 0 
         traverse_row_branch:
@@ -65,12 +63,10 @@ SolveSudoku:
                 jne NonEmptyCellSkipBranch
 
                 call Branch 
-                ; if we come back it was a bad choice
-                ; TODO: should we choose again? or continue? 
-                ; how will we remember the choice if we restart?
-                call DebugPrintLocation
-                
-                jmp RestartSearching
+                cmp rax, 0              ; all good
+                je RestartSearching
+
+                ret                     ; contradiction was reached
 
                 NonEmptyCellSkipBranch: 
                 inc r13
@@ -124,8 +120,6 @@ SolveSudoku:
         
         cmp rax, 0
         je NoPossibilities
-
-
 
         ret
 

@@ -40,19 +40,24 @@ section .data
     Debug db "Debug :"
     DebugLen equ $ - Debug
 
+    DebugMask db "Debug mask: "
+    DebugMaskLen equ $ - DebugMask
+
 section .bss
     charBuffer resb 1
-
+    maskBuffer resb 10
 
 section .text
-    global PrintWelcome
-    global PrintBoard
-    global PrintBranching
-    global PrintBacktracking
-    global PrintContradiction
+global PrintWelcome
+global PrintBoard
+global PrintBranching
+global PrintBacktracking
+global PrintContradiction
 
-    global DebugPrintLocation
-    global DebugPrintNumberInRCX
+global DebugPrintLocation
+global DebugPrintNumberInRCX
+extern posselem
+global DebugPrintPossibilities
 
 ; perhaps we would like to see 'playback' of the solution
 
@@ -297,3 +302,51 @@ Print: ; (rsi: address of string, rdx: length)
     syscall
     ret
     
+
+
+DebugPrintPossibilities:
+    push rax
+    push rcx
+    push rdx
+    push rsi
+    push rdi
+
+    ; Load the 9-bit candidate mask
+    movzx eax, word [rel posselem]
+
+    ; Convert bits 8 down to 0 into ASCII
+    mov rcx, 9
+
+.ConvertLoop:
+    dec rcx
+
+    ; Check the current bit
+    bt eax, ecx
+
+    ; Convert carry flag into ASCII '0' or '1'
+    setc dl
+    add dl, '0'
+
+    mov [maskBuffer + rcx], dl
+
+    test rcx, rcx
+    jnz .ConvertLoop
+
+    mov byte [maskBuffer + 9], 10
+
+    ; Print label
+    lea rsi, [rel DebugMask]
+    mov rdx, DebugMaskLen
+    call Print
+
+    ; Print mask
+    lea rsi, [rel maskBuffer]
+    mov rdx, 10
+    call Print
+
+    pop rdi
+    pop rsi
+    pop rdx
+    pop rcx
+    pop rax
+    ret
