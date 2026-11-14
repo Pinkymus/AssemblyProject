@@ -1,35 +1,23 @@
 section .data
-
-    ; Sudokuboard found in rdi or r14. TODO
     posselem dw 0x1FF           ; Have the possible elements in a bitmask 0000-0001-1111-1111
     solution_is_possible db 0   ; 1 means true, 0 means false
-
     ; r12 = row number
     ; r13 = column bumber
     ; r14 = sudoku pointer
 
 section .text 
-    global SolveSudoku
-    global posselem
-    global SetValue
-    extern Branch
-    extern Backtrack
-    
-    extern DebugPrintLocation
-    extern DebugPrintNumberInRCX
-
-    global CalculatePossibilities
+global SolveSudoku
+global posselem
+global SetValue
+global CalculatePossibilities
+extern Branch
 
 SolveSudoku:
     RestartSearching:
     mov byte [rel solution_is_possible], 0
     mov r12, 0                      ; Restart at row 0
-    mov r13, 0 ; Overflødig -> TODO: remove later
-
     traverse_row:
         mov r13, 0                  ; r13 = column number
-        
-
         traverse_column:
             call GetCellNumber      ; rax contains the cell number
 
@@ -48,34 +36,34 @@ SolveSudoku:
         cmp r12, 9
         jb traverse_row
 
-        cmp byte [rel solution_is_possible], 1
-        je RestartSearching
+    cmp byte [rel solution_is_possible], 1
+    je RestartSearching
 
-        ; if no propress we are either done or we need to branch
-        ; traverse until empty cell is found
-        mov r12, 0 
-        traverse_row_branch:
-            mov r13, 0
-            traverse_column_branch:
-                call GetCellNumber
-                mov al, [r14 + rax]     ; Retrieve the cell value
-                cmp al, 0               ; cell == empty -> branch
-                jne NonEmptyCellSkipBranch
+    ; if no progress we are either done or we need to branch
+    ; traverse until empty cell is found
+    mov r12, 0 
+    traverse_row_branch:
+        mov r13, 0
+        traverse_column_branch:
+            call GetCellNumber
+            mov al, [r14 + rax]     ; Retrieve the cell value
+            cmp al, 0               ; cell == empty -> branch
+            jne NonEmptyCellSkipBranch
 
-                call Branch 
-                cmp rax, 0              ; all good
-                je RestartSearching
+            call Branch 
+            cmp rax, 0              ; all good
+            je RestartSearching
 
-                ret                     ; contradiction was reached
+            ret                     ; contradiction was reached
 
-                NonEmptyCellSkipBranch: 
-                inc r13
-                cmp r13, 9
-                jb traverse_column_branch
-            
-            inc r12
-            cmp r12, 9
-            jb traverse_row_branch
+            NonEmptyCellSkipBranch: 
+            inc r13
+            cmp r13, 9
+            jb traverse_column_branch
+        
+        inc r12
+        cmp r12, 9
+        jb traverse_row_branch
 
     ret
 
@@ -129,12 +117,6 @@ SolveSudoku:
             bsf rcx, rax                    ; RCX = index of lowest set bit (0–8)
             inc rcx                         ; increase because sudoku go from 1-9
 
-            push rax
-            push rcx
-            call DebugPrintNumberInRCX
-            pop rcx
-            pop rax
-            
             call GetCellNumber
             mov [r14 + rax], cl
             
@@ -142,11 +124,6 @@ SolveSudoku:
             ret
 
         NoPossibilities:
-
-            ; todo
-            ; this is an illigal path and can't lead to a solution
-            ; we should backtrack
-
             ret
 
 

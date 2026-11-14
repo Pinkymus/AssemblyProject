@@ -71,17 +71,17 @@ section .text
 _start:
     call PrintWelcome
 
-    ; Pass the board's address to PrintBoard.
     lea r14, [rel sudokuBoard] 
     call PrintBoard
+
     lea r14, [rel sudokuBoard]
     call SolveSudoku
+
     lea r14, [rel sudokuBoard]
     call PrintBoard
 
 
 _exit:
-    ; Exit successfully.
     mov rax, 60
     xor rdi, rdi
     syscall
