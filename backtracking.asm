@@ -40,10 +40,16 @@ SaveState:
     ; R8  = candidate mask
 
     ; TODO: why do we plus 8???
+    ; and why in the world are we not using PUSH PUSH PUSH
     mov byte [rsp + 8 + ROW_OFFSET], r12b
+    ; push byte r12b
     mov byte [rsp + 8 + COLUMN_OFFSET], r13b
+    ; push byte r13b
     mov word [rsp + 8 + CANDIDATES_OFFSET], r8w
+    ; push workd r8w
 
+    ; Honestly just do a forloop that pushes each row of the sudoku, or whatever makes sense
+    ; I guess in a way this should just be cupying
     lea rdi, [rsp + 8]
     mov rsi, r14
     mov rcx, 81
@@ -56,6 +62,7 @@ SaveState:
 
 PopState:
     ; TODO: why 24 sees odd.. think about that
+    ; and why in the world are we not using POP POP POP
     movzx r12, byte [rsp + 24 + ROW_OFFSET]
     movzx r13, byte [rsp + 24 + COLUMN_OFFSET]
     movzx r8, word [rsp + 24 + CANDIDATES_OFFSET]
@@ -74,8 +81,6 @@ Branch:
     ; DEBUG PRINTING
         call PrintBranching
         call DebugPrintLocation
-
-        lea rdi, [rel sudokuBoard]
         call PrintBoard
 
     ; Calculate the bitmask for the branching location
@@ -96,8 +101,6 @@ Branch:
 
     NoPossibilities:
         call PrintContradiction
-
-        lea rdi, [rel sudokuBoard]
         call PrintBoard
         ; TODO: what should happen after a contradiction?
 
@@ -105,10 +108,9 @@ Branch:
     add rsp, STATE_SIZE
 
     ; Print debug and exit after first pop
-    call DebugPrintLocation
-    lea rdi, [rel sudokuBoard]
-    call PrintBoard
-    call _exit
+        call DebugPrintLocation
+        call PrintBoard
+        call _exit
 
     ret ; I think this segmentation faults
 

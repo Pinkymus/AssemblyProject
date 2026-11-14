@@ -63,11 +63,10 @@ PrintWelcome:
     ret
 
 PrintBoard:
-    ; rdi holds the address of the sudokuboard
+    ; r14 holds address of the sudokuboard
 
     mov r9, 0              ; row number
     mov r10, 0              ; col number
-    mov r14, rdi            ; sudoku address in r14
 
     lea rsi, [rel mbHoriTop] 
     mov rdx, mbHoriTopLen

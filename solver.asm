@@ -21,15 +21,15 @@ section .text
     global CalculatePossibilities
 
 SolveSudoku:
-    mov r14, rdi ; move the sudoku pointer into r14
-
     RestartSearching:
     mov byte [rel solution_is_possible], 0
     mov r12, 0                      ; Restart at row 0
-    call DebugPrintLocation
+    mov r13, 0 ; Overflødig -> TODO: remove later
 
+    call DebugPrintLocation
     traverse_row:
         mov r13, 0                  ; r13 = column number
+        
 
         traverse_column:
             call GetCellNumber      ; rax contains the cell number
@@ -135,11 +135,11 @@ SolveSudoku:
             bsf rcx, rax                    ; RCX = index of lowest set bit (0–8)
             inc rcx                         ; increase because sudoku go from 1-9
 
-                push rax
-                push rcx
-                call DebugPrintNumberInRCX
-                pop rcx
-                pop rax
+            push rax
+            push rcx
+            call DebugPrintNumberInRCX
+            pop rcx
+            pop rax
             
             call GetCellNumber
             mov [r14 + rax], cl

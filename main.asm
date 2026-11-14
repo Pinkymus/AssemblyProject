@@ -65,15 +65,17 @@ section .text
     extern PrintBoard
     extern SolveSudoku
 
+    extern Branch
+    
 _start:
     call PrintWelcome
 
     ; Pass the board's address to PrintBoard.
-    lea rdi, [rel sudokuBoard] ; Perhaps move to r14, or something that is common across the files?
+    lea r14, [rel sudokuBoard] 
     call PrintBoard
-    lea rdi, [rel sudokuBoard]
+    lea r14, [rel sudokuBoard]
     call SolveSudoku
-    lea rdi, [rel sudokuBoard]
+    lea r14, [rel sudokuBoard]
     call PrintBoard
 
 
