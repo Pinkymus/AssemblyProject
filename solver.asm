@@ -259,8 +259,6 @@ SolveSudoku:
     ret
 
 
-
-
 CalculatePossibilities:
     call GetMiniboxNumber
     mov r8, rax
