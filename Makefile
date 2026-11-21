@@ -3,8 +3,8 @@ LD = ld
 
 OBJDIR = obj
 
-SOURCES = main.asm frontend.asm solver.asm backtracking.asm
-OBJECTS = $(OBJDIR)/main.o $(OBJDIR)/frontend.o $(OBJDIR)/solver.o $(OBJDIR)/backtracking.o
+SOURCES = main.asm frontend.asm solver.asm backtracking.asm debugprint.asm
+OBJECTS = $(OBJDIR)/main.o $(OBJDIR)/frontend.o $(OBJDIR)/solver.o $(OBJDIR)/backtracking.o $(OBJDIR)/debugprint.o
 
 sudoku: $(OBJECTS)
 	$(LD) $(OBJECTS) -o sudoku

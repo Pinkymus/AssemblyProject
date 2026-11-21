@@ -57,6 +57,19 @@ section .data
         ; db 0,0,8, 4,0,9, 1,0,0
         ; db 0,2,0, 0,0,0, 4,0,5
 
+        ; No solution at all
+        ; db 0,0,0, 0,0,5, 0,8,0
+        ; db 0,0,0, 6,0,1, 0,4,3
+        ; db 0,0,0, 0,0,0, 0,0,0
+
+        ; db 0,1,0, 5,0,0, 0,0,0
+        ; db 0,0,0, 1,0,6, 0,0,0
+        ; db 3,0,0, 0,0,0, 0,0,5
+
+        ; db 5,3,0, 0,0,0, 0,6,1
+        ; db 0,0,0, 0,0,0, 0,0,4
+        ; db 0,0,0, 0,0,0, 0,0,0
+
 section .text
     global _start
     global _exit
@@ -64,12 +77,15 @@ section .text
 
     extern PrintWelcome
     extern PrintBoard
+    extern PrintIterations
     extern SolveSudoku
 
     extern Branch
     
 _start:
     call PrintWelcome
+
+    mov r15, 0
 
     lea r14, [rel sudokuBoard] 
     call PrintBoard
@@ -80,6 +96,7 @@ _start:
     lea r14, [rel sudokuBoard]
     call PrintBoard
 
+    call PrintIterations
 
 _exit:
     mov rax, 60

@@ -30,11 +30,15 @@ section .data
 
 section .bss
     charBuffer resb 1
+    numberBuffer resb 21
     maskBuffer resb 10
 
 section .text
 global PrintWelcome
 global PrintBoard
+global PrintIterations
+
+global Print
 
 extern posselem
 
@@ -171,6 +175,37 @@ PrintBoard:
         mov rdx, NewlineLen
         call Print
         ret
+
+
+
+PrintIterations:
+    mov rax, r15             ; Number to print
+    lea rsi, [rel numberBuffer + 20]
+    mov rbx, 10              ; Decimal base
+    xor rcx, rcx            ; Digit counter
+
+.convert:
+    xor rdx, rdx            ; Clear remainder
+    div rbx                 ; RAX / 10
+                            ; Quotient  -> RAX
+                            ; Remainder -> RDX
+
+    add dl, '0'             ; Convert remainder to ASCII
+    dec rsi
+    mov [rsi], dl           ; Store digit
+    inc rcx
+
+    test rax, rax
+    jnz .convert
+
+    mov rdx, rcx            ; Number of digits
+    call Print
+
+    lea rsi, [rel Newline]
+    mov rdx, NewlineLen
+    call Print
+
+    ret
 
 Print: ; (rsi: address of string, rdx: length)
     mov rax, 1 ; syscall number for sys_write

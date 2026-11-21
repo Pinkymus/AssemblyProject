@@ -11,11 +11,13 @@ extern SolveSudoku
 extern sudokuBoard
 extern CalculatePossibilities
 
+extern DebugPrintLocation
+
 global Branch
 
 Branch:
     call CalculatePossibilities
-    movzx r8, word [rel posselem]   ; copy bit-mask to r8
+    movzx r8, word [rel posselem]   ; copy found bit-mask to r8
     cmp r8, 0
     je NoPossibilities              ; if bit-mask = 0, there are no possibilities
 
@@ -33,23 +35,26 @@ Branch:
         push r8
 
     TryValues:
-        mov r8, [rsp]
-        cmp r8, 0
-        jz AllValuesFailed              ; All values have been tried and nothing is left
+        add r15, 1                      ; Count the number of tried values
 
-        mov word [rel posselem], r8w
+        ; Only after the final value will this code be relevant
+        mov r8, [rsp]                       ; move bit-maks into r8                
+            cmp r8, 0                  
+            je AllValuesFailed              ; All values have been tried and nothing is left
 
-        call SetValue                   ; selected value in rcx
-        dec rcx
-        mov rdx, 1
-        shl rdx, cl
-        not rdx
-        and word [rel posselem], dx     ; REMOVE IT FROM THE MASK
-        
-        movzx r8, word [rel posselem]
+            mov word [rel posselem], r8w
+
+            call SetValue                   ; selected value in rcx
+
+            dec rcx
+            mov rdx, 1
+            shl rdx, cl
+            not rdx
+            and word [rel posselem], dx     ; REMOVE IT FROM THE MASK
+            
+            movzx r8, word [rel posselem]   ; update the saved state on the stack!
         mov [rsp], r8
 
-        lea rdi, [rel sudokuBoard]
         call SolveSudoku
 
         cmp rax, 1                      ; contradiction reached
@@ -57,21 +62,18 @@ Branch:
         jmp Success                     ; else it was a success
 
     PopState:
-        pop r8
-        pop r13
-        pop r12
+        ; Restore the row and column of this branch
+        mov r12, [rsp + 16]
+        mov r13, [rsp + 8]
 
-        PopBoard:
-            mov rdi, r14
-            lea rsi, [rsp] 
-            mov rcx, 81
+        ; Restore the board to its state before trying the candidate
+        mov rdi, r14
+        lea rsi, [rsp + 24]
+        mov rcx, 81
+        cld
+        rep movsb
 
-            cld
-            rep movsb
-
-        add rsp, (STATE_SIZE)
-
-        jmp SaveState
+        jmp TryValues       ; try next value
 
     AllValuesFailed:
         ; Restore the original Sudoku board before returning failure.
@@ -80,15 +82,12 @@ Branch:
         pop r12
 
         mov rdi, r14
-        lea rsi, [rsp + 24]
+        lea rsi, [rsp]
         mov rcx, 81
         cld
         rep movsb
 
         add rsp, STATE_SIZE
-
-        mov rax, 1
-        ret
 
     NoPossibilities:
         mov rax, 1              ; Contradiction was reached

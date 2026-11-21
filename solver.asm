@@ -12,6 +12,9 @@ global SetValue
 global CalculatePossibilities
 extern Branch
 
+extern DebugPrintLocation
+
+
 SolveSudoku:
     RestartSearching:
     mov byte [rel solution_is_possible], 0
@@ -51,8 +54,9 @@ SolveSudoku:
             jne NonEmptyCellSkipBranch
 
             call Branch 
+            
             cmp rax, 0              ; all good
-            je RestartSearching
+            je RestartSearching     ; jump if all is good
 
             ret                     ; contradiction was reached
 
@@ -64,7 +68,6 @@ SolveSudoku:
         inc r12
         cmp r12, 9
         jb traverse_row_branch
-
     ret
 
 
