@@ -10,9 +10,10 @@ global SolveSudoku
 global posselem
 global SetValue
 global CalculatePossibilities
-extern Branch
 
-extern DebugPrintLocation
+extern PrintInitialRSP
+
+extern Branch
 
 
 SolveSudoku:
@@ -29,6 +30,9 @@ SolveSudoku:
             jne NonEmptyCellSkip    ; Non-empty means already solved.
 
             call SolveCell
+
+            cmp rax, 1              ; if the result of solve cell failed, there were no possible solutions
+            je Contradiction
 
             NonEmptyCellSkip: 
             inc r13
@@ -68,6 +72,8 @@ SolveSudoku:
         inc r12
         cmp r12, 9
         jb traverse_row_branch
+    
+    xor rax, rax ; all good
     ret
 
 
@@ -112,6 +118,7 @@ SolveSudoku:
         cmp rax, 0
         je NoPossibilities
 
+        xor rax, rax ; all good
         ret
 
 
@@ -124,9 +131,12 @@ SolveSudoku:
             mov [r14 + rax], cl
             
             mov byte [rel solution_is_possible], 1  ; We filled a cell!
+            
+            xor rax, rax ; all good
             ret
 
         NoPossibilities:
+            mov rax, 1                 ; Contradiction!
             ret
 
 
@@ -270,4 +280,9 @@ CalculatePossibilities:
     call EliminateRegionalPossibilities
     call EliminateRowPossibilities
     call EliminateColumnPossibilities
+    ret
+
+
+Contradiction:
+    mov rax, 1
     ret

@@ -10,16 +10,24 @@ extern SetValue
 extern SolveSudoku
 extern sudokuBoard
 extern CalculatePossibilities
+extern PrintNoSolution
+extern _exit
+extern initial_rsp
 
-extern DebugPrintLocation
+extern PrintBoard
+extern PrintRSP
+extern PrintInitialRSP
+extern PrintIterations
 
 global Branch
 
 Branch:
+    add r15, 1                          ; Count the number of branches attepted
+
     call CalculatePossibilities
-    movzx r8, word [rel posselem]   ; copy found bit-mask to r8
+    movzx r8, word [rel posselem]       ; copy found bit-mask to r8
     cmp r8, 0
-    je NoPossibilities              ; if bit-mask = 0, there are no possibilities
+    je NoPossibilities                  ; if bit-mask = 0, there are no possibilities
 
     SaveState:
         sub rsp, STATE_SIZE             ; reserve some space on the stack
@@ -35,7 +43,6 @@ Branch:
         push r8
 
     TryValues:
-        add r15, 1                      ; Count the number of tried values
 
         ; Only after the final value will this code be relevant
         mov r8, [rsp]                       ; move bit-maks into r8                
@@ -90,6 +97,12 @@ Branch:
         add rsp, STATE_SIZE
 
     NoPossibilities:
+        mov rax, [rel initial_rsp]
+        sub rax, 16
+        cmp rsp, rax
+        je NoSolution
+
+        ; call PrintIterations
         mov rax, 1              ; Contradiction was reached
         ret                     ; Faliure = 1
 
@@ -102,4 +115,9 @@ Branch:
         mov rax, 0              ; Success = 0
         ret
 
+
+NoSolution:
+    call PrintIterations
+    call PrintNoSolution
+    call _exit
 
