@@ -10,6 +10,8 @@ global SolveSudoku
 global posselem
 global SetValue
 global CalculatePossibilities
+global InitBitMask
+
 extern Branch
 
 extern DebugPrintLocation
@@ -42,6 +44,8 @@ SolveSudoku:
     cmp byte [rel solution_is_possible], 1
     je RestartSearching
 
+
+    ; BRACKTRACKING FROM HERE
     ; if no progress we are either done or we need to branch
     ; traverse until empty cell is found
     mov r12, 0 
@@ -54,7 +58,7 @@ SolveSudoku:
             jne NonEmptyCellSkipBranch
 
             call Branch 
-            
+
             cmp rax, 0              ; all good
             je RestartSearching     ; jump if all is good
 
@@ -270,4 +274,44 @@ CalculatePossibilities:
     call EliminateRegionalPossibilities
     call EliminateRowPossibilities
     call EliminateColumnPossibilities
+    ret
+
+
+
+InitBitMask:
+    mov r12, 0                      ; Restart at row 0
+    traverse_bm_row:
+        mov r13, 0                  ; r13 = column number
+        traverse_bm_column:
+            call GetCellNumber      ; rax contains the cell number
+
+            mov al, [r14 + rax]                     ; Retrieve the cell value
+            cmp al, 0                               ; Is this cell empty?
+            jne NonEmptyCellUpdate                  ; Non-empty means already solved.
+            
+            ; CALCULATE FOR EMPTY CELL
+            call CalculatePossibilities
+            movzx r8, word [rel posselem]
+            
+            jmp UpdateMask
+
+            NonEmptyCellUpdate: 
+            ; Convert value (1–9) into its bitmask
+            mov cl, al
+            dec cl
+            mov r8, 1
+            shl r8, cl
+
+            UpdateMask:
+                call GetCellNumber
+                mov word [sudokuBitmask + rax * 2], r8w
+
+            inc r13
+            cmp r13, 9
+            jb traverse_bm_column
+    
+        inc r12
+        cmp r12, 9
+        jb traverse_bm_row    
+
     ret

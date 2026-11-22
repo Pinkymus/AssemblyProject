@@ -70,6 +70,9 @@ section .data
         ; db 0,0,0, 0,0,0, 0,0,4
         ; db 0,0,0, 0,0,0, 0,0,0
 
+    sudokuBitmask:
+        times 81 dw 0x1FF
+
 section .text
     global _start
     global _exit
@@ -79,13 +82,16 @@ section .text
     extern PrintBoard
     extern PrintIterations
     extern SolveSudoku
+    extern InitBitMask
 
     extern Branch
     
 _start:
     call PrintWelcome
 
-    mov r15, 0
+    lea r15, [rel sudokuBitmask] 
+    lea r14, [rel sudokuBoard] 
+    call InitBitMask
 
     lea r14, [rel sudokuBoard] 
     call PrintBoard
@@ -96,7 +102,7 @@ _start:
     lea r14, [rel sudokuBoard]
     call PrintBoard
 
-    call PrintIterations
+    ; call PrintIterations
 
 _exit:
     mov rax, 60

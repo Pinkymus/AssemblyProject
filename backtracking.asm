@@ -1,5 +1,6 @@
 section .data
     STATE_SIZE         equ 88
+    ; r15 = Sudoku BitMask
     ; r14 = Sudoku board
     ; r12 = Row
     ; r13 = Column
@@ -35,8 +36,6 @@ Branch:
         push r8
 
     TryValues:
-        add r15, 1                      ; Count the number of tried values
-
         ; Only after the final value will this code be relevant
         mov r8, [rsp]                       ; move bit-maks into r8                
             cmp r8, 0                  

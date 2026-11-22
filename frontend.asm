@@ -37,10 +37,7 @@ section .text
 global PrintWelcome
 global PrintBoard
 global PrintIterations
-
 global Print
-
-extern posselem
 
 ; perhaps we would like to see 'playback' of the solution
 
