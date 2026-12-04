@@ -28,6 +28,9 @@ section .data
     Newline db 10
     NewlineLen equ $ - Newline
 
+    NoSolution db "No solution was found by the Algorithm", 10
+    NoSolutionLen equ $ - NoSolution
+
 section .bss
     charBuffer resb 1
     numberBuffer resb 21
@@ -37,10 +40,14 @@ section .text
 global PrintWelcome
 global PrintBoard
 global PrintIterations
+global PrintNoSolution
+global PrintRSP
+global PrintInitialRSP
 
 global Print
 
 extern posselem
+extern initial_rsp
 
 ; perhaps we would like to see 'playback' of the solution
 
@@ -203,6 +210,67 @@ PrintIterations:
 
     lea rsi, [rel Newline]
     mov rdx, NewlineLen
+    call Print
+
+    ret
+
+
+PrintRSP:
+    mov rax, rsp             ; Number to print
+    lea rsi, [rel numberBuffer + 20]
+    mov rbx, 10              ; Decimal base
+    xor rcx, rcx             ; Digit counter
+
+.convert_rsp:
+    xor rdx, rdx            
+    div rbx                 
+    add dl, '0'             
+    dec rsi
+    mov [rsi], dl           
+    inc rcx
+
+    test rax, rax
+    jnz .convert_rsp
+
+    mov rdx, rcx            
+    call Print
+
+    lea rsi, [rel Newline]
+    mov rdx, NewlineLen
+    call Print
+
+    ret
+
+
+PrintInitialRSP:
+    mov rax, [rel initial_rsp] ; Number to print
+    lea rsi, [rel numberBuffer + 20]
+    mov rbx, 10              ; Decimal base
+    xor rcx, rcx             ; Digit counter
+
+.convert_initial_rsp:
+    xor rdx, rdx            
+    div rbx                 
+    add dl, '0'             
+    dec rsi
+    mov [rsi], dl           
+    inc rcx
+
+    test rax, rax
+    jnz .convert_initial_rsp
+
+    mov rdx, rcx            
+    call Print
+
+    lea rsi, [rel Newline]
+    mov rdx, NewlineLen
+    call Print
+
+    ret
+
+PrintNoSolution:
+    lea rsi, [rel NoSolution]
+    mov rdx, NoSolutionLen
     call Print
 
     ret
