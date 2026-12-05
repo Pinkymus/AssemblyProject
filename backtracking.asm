@@ -1,5 +1,5 @@
 section .data
-    STATE_SIZE         equ 88
+    STATE_SIZE         equ 81
     ; r14 = Sudoku board
     ; r12 = Row
     ; r13 = Column
