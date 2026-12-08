@@ -58,11 +58,7 @@ SolveSudoku:
             jne NonEmptyCellSkipBranch
 
             call Branch 
-            
-            cmp rax, 0              ; all good
-            je RestartSearching     ; jump if all is good
-
-            ret                     ; contradiction was reached
+            ret                     ; return result of branch, either contradiction or solution
 
             NonEmptyCellSkipBranch: 
             inc r13

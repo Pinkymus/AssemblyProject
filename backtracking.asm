@@ -87,13 +87,6 @@ Branch:
         pop r8
         pop r13
         pop r12
-
-        mov rdi, r14
-        lea rsi, [rsp]
-        mov rcx, 81
-        cld
-        rep movsb
-
         add rsp, STATE_SIZE
 
     NoPossibilities:
@@ -102,7 +95,6 @@ Branch:
         cmp rsp, rax
         je NoSolution
 
-        ; call PrintIterations
         mov rax, 1              ; Contradiction was reached
         ret                     ; Faliure = 1
 
